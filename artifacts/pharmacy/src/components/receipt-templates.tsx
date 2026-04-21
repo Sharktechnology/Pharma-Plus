@@ -54,10 +54,10 @@ export function ThermalReceipt({ sale, items }: { sale: ReceiptData; items: Rece
               <div className="font-medium truncate">{item.name}</div>
               <div className="flex justify-between text-[10px]">
                 <span>
-                  {item.quantity} x ${item.unitPrice.toFixed(2)}
-                  {item.discountPercent > 0 ? ` (-${item.discountPercent}%)` : ""}
+                  {item.quantity} x GH₵{item.unitPrice.toFixed(2)}
+                  {item.discountPercent > 0 ? ` (-GH₵{item.discountPercent}%)` : ""}
                 </span>
-                <span>${lineTotal.toFixed(2)}</span>
+                <span>GH₵{lineTotal.toFixed(2)}</span>
               </div>
             </div>
           );
@@ -65,12 +65,12 @@ export function ThermalReceipt({ sale, items }: { sale: ReceiptData; items: Rece
       </div>
       <div className="border-t border-dashed border-black my-2" />
       <div className="space-y-0.5">
-        <div className="flex justify-between"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
+        <div className="flex justify-between"><span>Subtotal</span><span>GH₵{subtotal.toFixed(2)}</span></div>
         {sale.discountPercent > 0 && (
-          <div className="flex justify-between"><span>Discount ({sale.discountPercent}%)</span><span>-${discountAmount.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span>Discount ({sale.discountPercent}%)</span><span>-GH₵{discountAmount.toFixed(2)}</span></div>
         )}
         <div className="flex justify-between font-bold text-sm border-t border-black pt-1 mt-1">
-          <span>TOTAL</span><span>${total.toFixed(2)}</span>
+          <span>TOTAL</span><span>GH₵{total.toFixed(2)}</span>
         </div>
       </div>
       <div className="border-t border-dashed border-black my-2" />
@@ -141,9 +141,9 @@ export function A4Receipt({ sale, items }: { sale: ReceiptData; items: ReceiptIt
                 <td className="px-3 py-2">{i + 1}</td>
                 <td className="px-3 py-2">{item.name}</td>
                 <td className="px-3 py-2 text-right">{item.quantity}</td>
-                <td className="px-3 py-2 text-right">${item.unitPrice.toFixed(2)}</td>
-                <td className="px-3 py-2 text-right">{item.discountPercent > 0 ? `${item.discountPercent}%` : "—"}</td>
-                <td className="px-3 py-2 text-right font-medium">${lineTotal.toFixed(2)}</td>
+                <td className="px-3 py-2 text-right">GH₵{item.unitPrice.toFixed(2)}</td>
+                <td className="px-3 py-2 text-right">{item.discountPercent > 0 ? `GH₵{item.discountPercent}%` : "—"}</td>
+                <td className="px-3 py-2 text-right font-medium">GH₵{lineTotal.toFixed(2)}</td>
               </tr>
             );
           })}
@@ -154,17 +154,17 @@ export function A4Receipt({ sale, items }: { sale: ReceiptData; items: ReceiptIt
         <div className="w-72 space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-gray-600">Subtotal</span>
-            <span>${subtotal.toFixed(2)}</span>
+            <span>GH₵{subtotal.toFixed(2)}</span>
           </div>
           {sale.discountPercent > 0 && (
             <div className="flex justify-between text-red-600">
               <span>Order Discount ({sale.discountPercent}%)</span>
-              <span>-${discountAmount.toFixed(2)}</span>
+              <span>-GH₵{discountAmount.toFixed(2)}</span>
             </div>
           )}
           <div className="flex justify-between text-lg font-bold border-t-2 border-gray-800 pt-2">
             <span>TOTAL</span>
-            <span className="text-teal-700">${total.toFixed(2)}</span>
+            <span className="text-teal-700">GH₵{total.toFixed(2)}</span>
           </div>
         </div>
       </div>

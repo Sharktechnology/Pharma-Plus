@@ -240,12 +240,12 @@ export default function ProductsPage() {
                   </td>
                   <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">{p.barcode ?? "-"}</td>
                   <td className="px-3 py-2.5 text-xs">{p.category}</td>
-                  <td className="px-3 py-2.5 text-right text-xs">${p.costPrice.toFixed(2)}</td>
-                  <td className="px-3 py-2.5 text-right text-xs font-medium text-teal-600">${p.sellingPrice.toFixed(2)}</td>
+                  <td className="px-3 py-2.5 text-right text-xs">GH₵{p.costPrice.toFixed(2)}</td>
+                  <td className="px-3 py-2.5 text-right text-xs font-medium text-teal-600">GH₵{p.sellingPrice.toFixed(2)}</td>
                   <td className="px-3 py-2.5 text-center text-xs">{p.currentStock} / {p.minStockLevel}</td>
                   <td className="px-3 py-2.5 text-xs text-muted-foreground">{p.expiryDate ?? "-"}</td>
                   <td className="px-3 py-2.5">
-                    <Badge variant="outline" className={`text-xs ${stock.cls}`}>{stock.label}</Badge>
+                    <Badge variant="outline" className={`text-xs GH₵{stock.cls}`}>{stock.label}</Badge>
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">

@@ -25,7 +25,7 @@ function KpiCard({ title, value, subtitle, icon, color }: { title: string; value
             <p className="text-2xl font-bold text-foreground mt-1">{value}</p>
             {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}>
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center GH₵{color}`}>
             {icon}
           </div>
         </div>
@@ -60,21 +60,21 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         <KpiCard
           title="Today's Sales"
-          value={`$${(summary?.todaySales ?? 0).toFixed(2)}`}
-          subtitle={`${summary?.todayTransactions ?? 0} transactions`}
+          value={`GH₵${(summary?.todaySales ?? 0).toFixed(2)}`}
+          subtitle={`GH₵{summary?.todayTransactions ?? 0} transactions`}
           color="bg-teal-50 text-teal-600"
           icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
         />
         <KpiCard
           title="Today's Profit"
-          value={`$${(summary?.todayProfit ?? 0).toFixed(2)}`}
+          value={`GH₵${(summary?.todayProfit ?? 0).toFixed(2)}`}
           color="bg-green-50 text-green-600"
           icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
         />
         <KpiCard
           title="Month Sales"
-          value={`$${(summary?.monthSales ?? 0).toFixed(2)}`}
-          subtitle={`${summary?.monthTransactions ?? 0} transactions`}
+          value={`GH₵${(summary?.monthSales ?? 0).toFixed(2)}`}
+          subtitle={`GH₵{summary?.monthTransactions ?? 0} transactions`}
           color="bg-blue-50 text-blue-600"
           icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>}
         />
@@ -118,8 +118,8 @@ export default function DashboardPage() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} interval={4} />
-                <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
-                <Tooltip formatter={(value: any) => [`$${Number(value).toFixed(2)}`]} />
+                <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `GH₵${v}`} />
+                <Tooltip formatter={(value: any) => [`GH₵${Number(value).toFixed(2)}`]} />
                 <Area type="monotone" dataKey="sales" stroke="#14b8a6" strokeWidth={2} fill="url(#salesGrad)" name="Sales" />
                 <Area type="monotone" dataKey="profit" stroke="#22c55e" strokeWidth={2} fill="url(#profitGrad)" name="Profit" />
               </AreaChart>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
                     <Cell key={index} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value: any) => [`$${Number(value).toFixed(2)}`]} />
+                <Tooltip formatter={(value: any) => [`GH₵${Number(value).toFixed(2)}`]} />
               </PieChart>
             </ResponsiveContainer>
             <div className="space-y-1 mt-1">
@@ -174,7 +174,7 @@ export default function DashboardPage() {
                       <p className="text-xs text-muted-foreground">{p.totalQuantity} units</p>
                     </div>
                   </div>
-                  <span className="text-xs font-semibold text-teal-600 shrink-0">${p.totalRevenue.toFixed(2)}</span>
+                  <span className="text-xs font-semibold text-teal-600 shrink-0">GH₵{p.totalRevenue.toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -224,9 +224,9 @@ export default function DashboardPage() {
                   </div>
                   <Badge
                     variant="outline"
-                    className={`text-xs ${(p as any).status === "expired" ? "border-red-300 text-red-700 bg-red-50" : (p as any).status === "critical" ? "border-orange-300 text-orange-700 bg-orange-50" : "border-yellow-300 text-yellow-700 bg-yellow-50"}`}
+                    className={`text-xs GH₵{(p as any).status === "expired" ? "border-red-300 text-red-700 bg-red-50" : (p as any).status === "critical" ? "border-orange-300 text-orange-700 bg-orange-50" : "border-yellow-300 text-yellow-700 bg-yellow-50"}`}
                   >
-                    {(p as any).status === "expired" ? "Expired" : `${p.daysUntilExpiry}d`}
+                    {(p as any).status === "expired" ? "Expired" : `GH₵{p.daysUntilExpiry}d`}
                   </Badge>
                 </div>
               ))}

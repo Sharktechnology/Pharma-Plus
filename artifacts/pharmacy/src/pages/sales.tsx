@@ -75,9 +75,9 @@ function SaleDetailView({ saleId, onClose }: { saleId: number; onClose: () => vo
               <tr key={item.id} className="border-t border-border">
                 <td className="px-3 py-1.5">{item.productName}</td>
                 <td className="px-3 py-1.5 text-center">{item.quantity}</td>
-                <td className="px-3 py-1.5 text-right">${item.unitPrice.toFixed(2)}</td>
+                <td className="px-3 py-1.5 text-right">GH₵{item.unitPrice.toFixed(2)}</td>
                 <td className="px-3 py-1.5 text-right">{item.discountPercent}%</td>
-                <td className="px-3 py-1.5 text-right font-medium">${item.lineTotal.toFixed(2)}</td>
+                <td className="px-3 py-1.5 text-right font-medium">GH₵{item.lineTotal.toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -85,9 +85,9 @@ function SaleDetailView({ saleId, onClose }: { saleId: number; onClose: () => vo
       </div>
 
       <div className="space-y-1 text-sm">
-        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>${sale.subtotal.toFixed(2)}</span></div>
-        {sale.discountPercent > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Discount ({sale.discountPercent}%)</span><span>-${sale.discountAmount.toFixed(2)}</span></div>}
-        <div className="flex justify-between font-bold text-base border-t border-border pt-1"><span>Total</span><span className="text-teal-600">${sale.total.toFixed(2)}</span></div>
+        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>GH₵{sale.subtotal.toFixed(2)}</span></div>
+        {sale.discountPercent > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Discount ({sale.discountPercent}%)</span><span>-GH₵{sale.discountAmount.toFixed(2)}</span></div>}
+        <div className="flex justify-between font-bold text-base border-t border-border pt-1"><span>Total</span><span className="text-teal-600">GH₵{sale.total.toFixed(2)}</span></div>
       </div>
 
       <div className="flex gap-2 items-center no-print">
@@ -109,7 +109,7 @@ function SaleDetailView({ saleId, onClose }: { saleId: number; onClose: () => vo
         <Button size="sm" onClick={onClose} className="ml-auto bg-teal-600 hover:bg-teal-700">Close</Button>
       </div>
 
-      <div className={`print-only print-${receiptFormat}`}>
+      <div className={`print-only print-GH₵{receiptFormat}`}>
         <PrintableReceipt
           sale={{
             receiptNumber: sale.receiptNumber,
@@ -184,9 +184,9 @@ export default function SalesPage() {
                 <td className="px-3 py-2 text-xs">{s.cashierName}</td>
                 <td className="px-3 py-2 text-xs text-muted-foreground">{s.customerName ?? "-"}</td>
                 <td className="px-3 py-2"><Badge variant="outline" className="text-xs capitalize">{s.paymentMethod}</Badge></td>
-                <td className="px-3 py-2 text-right text-sm font-medium text-teal-600">${s.total.toFixed(2)}</td>
+                <td className="px-3 py-2 text-right text-sm font-medium text-teal-600">GH₵{s.total.toFixed(2)}</td>
                 <td className="px-3 py-2">
-                  <Badge variant="outline" className={`text-xs ${s.status === "completed" ? "text-green-700 border-green-300 bg-green-50" : "text-red-700 border-red-300 bg-red-50"}`}>
+                  <Badge variant="outline" className={`text-xs GH₵{s.status === "completed" ? "text-green-700 border-green-300 bg-green-50" : "text-red-700 border-red-300 bg-red-50"}`}>
                     {s.status}
                   </Badge>
                 </td>

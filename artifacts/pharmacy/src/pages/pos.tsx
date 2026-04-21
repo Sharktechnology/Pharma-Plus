@@ -165,8 +165,8 @@ export default function POSPage() {
                 <p className="text-sm font-medium truncate">{p.name}</p>
                 <p className="text-xs text-muted-foreground">{p.category} · {p.unit}</p>
                 <div className="flex justify-between items-center mt-1">
-                  <span className="text-sm font-bold text-teal-600">${p.sellingPrice.toFixed(2)}</span>
-                  <Badge variant="outline" className={`text-xs ${p.currentStock <= p.minStockLevel ? "text-amber-600 border-amber-300" : "text-green-600 border-green-300"}`}>
+                  <span className="text-sm font-bold text-teal-600">GH₵{p.sellingPrice.toFixed(2)}</span>
+                  <Badge variant="outline" className={`text-xs GH₵{p.currentStock <= p.minStockLevel ? "text-amber-600 border-amber-300" : "text-green-600 border-green-300"}`}>
                     {p.currentStock} {p.unit}
                   </Badge>
                 </div>
@@ -212,7 +212,7 @@ export default function POSPage() {
               <div className="flex items-start justify-between gap-1">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium truncate">{item.name}</p>
-                  <p className="text-xs text-muted-foreground">${item.unitPrice.toFixed(2)} / {item.unit}</p>
+                  <p className="text-xs text-muted-foreground">GH₵{item.unitPrice.toFixed(2)} / {item.unit}</p>
                 </div>
                 <button onClick={() => updateQty(item.productId, 0)} className="text-muted-foreground hover:text-destructive text-xs shrink-0">×</button>
               </div>
@@ -233,7 +233,7 @@ export default function POSPage() {
                     className="w-12 h-5 text-xs p-1"
                   />
                 </div>
-                <span className="text-xs font-medium ml-auto">${(item.unitPrice * item.quantity * (1 - item.discountPercent / 100)).toFixed(2)}</span>
+                <span className="text-xs font-medium ml-auto">GH₵{(item.unitPrice * item.quantity * (1 - item.discountPercent / 100)).toFixed(2)}</span>
               </div>
             </div>
           ))}
@@ -243,7 +243,7 @@ export default function POSPage() {
           <div className="space-y-1.5 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Subtotal</span>
-              <span>${subtotal.toFixed(2)}</span>
+              <span>GH₵{subtotal.toFixed(2)}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Order Disc %</span>
@@ -256,10 +256,10 @@ export default function POSPage() {
                 className="w-16 h-6 text-xs p-1"
               />
             </div>
-            {orderDiscount > 0 && <div className="flex justify-between text-red-600 text-xs"><span>Discount</span><span>-${discountAmount.toFixed(2)}</span></div>}
+            {orderDiscount > 0 && <div className="flex justify-between text-red-600 text-xs"><span>Discount</span><span>-GH₵{discountAmount.toFixed(2)}</span></div>}
             <div className="flex justify-between font-bold text-base border-t border-border pt-1.5">
               <span>Total</span>
-              <span className="text-teal-600">${total.toFixed(2)}</span>
+              <span className="text-teal-600">GH₵{total.toFixed(2)}</span>
             </div>
           </div>
 
@@ -280,7 +280,7 @@ export default function POSPage() {
             disabled={cart.length === 0 || createSaleMutation.isPending}
             className="w-full bg-teal-600 hover:bg-teal-700"
           >
-            {createSaleMutation.isPending ? "Processing..." : `Checkout — $${total.toFixed(2)}`}
+            {createSaleMutation.isPending ? "Processing..." : `Checkout — GH₵${total.toFixed(2)}`}
           </Button>
         </div>
       </div>
@@ -331,7 +331,7 @@ export default function POSPage() {
       </Dialog>
 
       {completedSale && receiptDialog && (
-        <div className={`print-only print-${receiptFormat}`}>
+        <div className={`print-only print-GH₵{receiptFormat}`}>
           <PrintableReceipt
             sale={{
               receiptNumber: completedSale.receiptNumber,
