@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { VitePWA } from "vite-plugin-pwa";
 
 const rawPort = process.env.PORT;
 
@@ -32,6 +33,47 @@ export default defineConfig({
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
+    VitePWA({
+      registerType: "autoUpdate",
+      injectRegister: "auto",
+      includeAssets: ["favicon.ico"],
+      manifest: {
+        name: "PharmaCare — Pharmacy Management System",
+        short_name: "PharmaCare",
+        description: "Offline-capable pharmacy POS, inventory and management system",
+        theme_color: "#0d9488",
+        background_color: "#0f172a",
+        display: "standalone",
+        start_url: basePath,
+        scope: basePath,
+        icons: [
+          { src: "favicon.ico", sizes: "64x64", type: "image/x-icon" },
+        ],
+      },
+      workbox: {
+        navigateFallback: `${basePath}index.html`,
+        navigateFallbackDenylist: [/^\/api/],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/api/products") || url.pathname.startsWith("/api/branches") || url.pathname.startsWith("/api/auth/me"),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "api-cache",
+              networkTimeoutSeconds: 5,
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: /\.(?:js|css|woff2|png|svg|ico)$/,
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "static-assets" },
+          },
+        ],
+      },
+      devOptions: { enabled: false },
+    }),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [

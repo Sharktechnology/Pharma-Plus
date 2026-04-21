@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getListProductsQueryOptions,
@@ -15,7 +15,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PrintableReceipt } from "@/components/receipt-templates";
-import { Printer } from "lucide-react";
+import { Printer, WifiOff } from "lucide-react";
+import { queueSale, cacheProducts, getCachedProducts } from "@/lib/offline-db";
+import { useOnline } from "@/lib/use-online";
 
 interface CartItem {
   productId: number;
@@ -42,15 +44,49 @@ export default function POSPage() {
   const [completedCartItems, setCompletedCartItems] = useState<CartItem[]>([]);
   const [receiptFormat, setReceiptFormat] = useState<"thermal" | "a4">("thermal");
 
-  const { data: products } = useQuery({
+  const online = useOnline();
+  const [offlineProducts, setOfflineProducts] = useState<any[] | null>(null);
+
+  const { data: onlineProducts } = useQuery({
     ...getListProductsQueryOptions({ search: search || undefined }),
-    enabled: search.length > 0,
+    enabled: online && search.length > 0,
   });
 
-  const { data: barcodeProduct } = useQuery({
-    ...getGetProductByBarcodeQueryOptions(barcodeQuery),
-    enabled: !!barcodeQuery,
+  const { data: allProducts } = useQuery({
+    ...getListProductsQueryOptions({}),
+    enabled: online,
   });
+
+  useEffect(() => {
+    if (allProducts && Array.isArray(allProducts) && allProducts.length > 0) {
+      cacheProducts(allProducts).catch(() => {});
+    }
+  }, [allProducts]);
+
+  useEffect(() => {
+    if (!online) {
+      getCachedProducts().then(setOfflineProducts).catch(() => setOfflineProducts([]));
+    } else {
+      setOfflineProducts(null);
+    }
+  }, [online]);
+
+  const products = online
+    ? onlineProducts
+    : (offlineProducts ?? []).filter((p: any) => {
+        if (!search) return false;
+        const q = search.toLowerCase();
+        return p.name?.toLowerCase().includes(q) || p.barcode?.toLowerCase().includes(q);
+      });
+
+  const { data: barcodeProductOnline } = useQuery({
+    ...getGetProductByBarcodeQueryOptions(barcodeQuery),
+    enabled: online && !!barcodeQuery,
+  });
+
+  const barcodeProduct = online
+    ? barcodeProductOnline
+    : (offlineProducts ?? []).find((p: any) => p.barcode === barcodeQuery);
 
   const createSaleMutation = useCreateSale();
 
@@ -97,37 +133,63 @@ export default function POSPage() {
   const discountAmount = subtotal * (orderDiscount / 100);
   const total = subtotal - discountAmount;
 
-  const handleCheckout = () => {
+  const finishSaleSuccess = (sale: any, currentCart: CartItem[]) => {
+    setCompletedSale({ ...sale, discountPercent: orderDiscount, paymentMethod, customerName });
+    setCompletedCartItems([...currentCart]);
+    setReceiptDialog(true);
+    setCart([]);
+    setOrderDiscount(0);
+    setCustomerName("");
+    queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() });
+  };
+
+  const handleCheckout = async () => {
     if (cart.length === 0) { toast({ title: "Cart is empty", variant: "destructive" }); return; }
     if (!user) return;
 
-    createSaleMutation.mutate({
-      data: {
-        cashierId: user.id,
-        branchId: selectedBranchId,
-        customerName: customerName || null,
-        paymentMethod,
+    const payload = {
+      cashierId: user.id,
+      branchId: selectedBranchId,
+      customerName: customerName || null,
+      paymentMethod,
+      discountPercent: orderDiscount,
+      items: cart.map(i => ({
+        productId: i.productId,
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+        discountPercent: i.discountPercent,
+      })),
+    };
+
+    const queueOffline = async (reason: string) => {
+      const queued = await queueSale(payload);
+      const offlineSale = {
+        receiptNumber: `OFF-${queued.localId.slice(-6).toUpperCase()}`,
+        createdAt: new Date().toISOString(),
         discountPercent: orderDiscount,
-        items: cart.map(i => ({
-          productId: i.productId,
-          quantity: i.quantity,
-          unitPrice: i.unitPrice,
-          discountPercent: i.discountPercent,
-        })),
-      }
-    }, {
+        paymentMethod,
+        customerName,
+        offline: true,
+      };
+      finishSaleSuccess(offlineSale, cart);
+      toast({
+        title: "Sale queued offline",
+        description: `${reason}. Will sync automatically when online.`,
+      });
+    };
+
+    if (!online) {
+      await queueOffline("You are offline");
+      return;
+    }
+
+    createSaleMutation.mutate({ data: payload }, {
       onSuccess: (sale) => {
-        setCompletedSale({ ...sale, discountPercent: orderDiscount, paymentMethod, customerName });
-        setCompletedCartItems([...cart]);
-        setReceiptDialog(true);
-        setCart([]);
-        setOrderDiscount(0);
-        setCustomerName("");
-        queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() });
+        finishSaleSuccess(sale, cart);
         toast({ title: "Sale completed!", description: `Receipt #${sale.receiptNumber}` });
       },
-      onError: (err: any) => {
-        toast({ title: "Checkout failed", description: err?.response?.data?.message ?? err?.message ?? "An error occurred", variant: "destructive" });
+      onError: async (err: any) => {
+        await queueOffline("Server unreachable");
       }
     });
   };

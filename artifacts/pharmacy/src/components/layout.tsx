@@ -4,6 +4,8 @@ import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { Wifi, WifiOff, RefreshCw } from "lucide-react";
+import { useSyncQueue } from "@/lib/use-sync-queue";
 
 interface NavItem {
   label: string;
@@ -127,6 +129,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           })}
         </nav>
 
+        <div className="px-3 py-2 border-t border-sidebar-border">
+          <OfflineIndicator />
+        </div>
+
         <div className="p-3 border-t border-sidebar-border">
           {user && (
             <div className="space-y-2">
@@ -156,6 +162,42 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main className="flex-1 overflow-y-auto">
         {children}
       </main>
+    </div>
+  );
+}
+
+function OfflineIndicator() {
+  const { online, syncing, pendingCount, sync } = useSyncQueue();
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2 text-xs">
+        {online ? (
+          <>
+            <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-emerald-300">Online</span>
+          </>
+        ) : (
+          <>
+            <WifiOff className="w-3.5 h-3.5 text-amber-400" />
+            <span className="text-amber-300">Offline mode</span>
+          </>
+        )}
+      </div>
+      {pendingCount > 0 && (
+        <div className="flex items-center justify-between text-[11px] bg-sidebar-accent/40 rounded px-2 py-1.5">
+          <span className="text-sidebar-foreground/80">
+            {pendingCount} sale{pendingCount !== 1 ? "s" : ""} queued
+          </span>
+          <button
+            onClick={() => void sync()}
+            disabled={!online || syncing}
+            className="text-teal-300 hover:text-teal-200 disabled:opacity-40 disabled:cursor-not-allowed"
+            title={online ? "Sync now" : "Connect to sync"}
+          >
+            <RefreshCw className={cn("w-3 h-3", syncing && "animate-spin")} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
