@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PrintableReceipt } from "@/components/receipt-templates";
+import { Printer } from "lucide-react";
 
 interface CartItem {
   productId: number;
@@ -22,48 +24,6 @@ interface CartItem {
   unitPrice: number;
   quantity: number;
   discountPercent: number;
-}
-
-function Receipt({ sale, cartItems }: { sale: any; cartItems: CartItem[] }) {
-  const subtotal = cartItems.reduce((acc, i) => acc + i.unitPrice * i.quantity * (1 - i.discountPercent / 100), 0);
-  const discountAmount = subtotal * (sale.discountPercent / 100);
-  const total = subtotal - discountAmount;
-
-  return (
-    <div className="font-mono text-xs p-4 max-w-xs mx-auto bg-white text-black" id="receipt-content">
-      <div className="text-center mb-4">
-        <p className="font-bold text-base">PharmaCare</p>
-        <p>Pharmacy Management System</p>
-        <p className="mt-1">Receipt: {sale.receiptNumber}</p>
-        <p>{new Date().toLocaleString()}</p>
-      </div>
-      <div className="border-t border-b border-black py-2 mb-2">
-        <div className="flex justify-between font-bold mb-1">
-          <span>Item</span>
-          <span>Total</span>
-        </div>
-        {cartItems.map((item, i) => (
-          <div key={i} className="mt-1">
-            <div className="flex justify-between">
-              <span className="truncate mr-2 max-w-[140px]">{item.name}</span>
-              <span>${(item.unitPrice * item.quantity * (1 - item.discountPercent / 100)).toFixed(2)}</span>
-            </div>
-            <div className="text-gray-500">{item.quantity} x ${item.unitPrice.toFixed(2)}{item.discountPercent > 0 ? ` (-${item.discountPercent}%)` : ""}</div>
-          </div>
-        ))}
-      </div>
-      <div className="space-y-1">
-        <div className="flex justify-between"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
-        {sale.discountPercent > 0 && <div className="flex justify-between"><span>Discount ({sale.discountPercent}%)</span><span>-${discountAmount.toFixed(2)}</span></div>}
-        <div className="flex justify-between font-bold text-sm border-t border-black pt-1"><span>TOTAL</span><span>${total.toFixed(2)}</span></div>
-      </div>
-      <div className="mt-3 text-center">
-        <p>Payment: {sale.paymentMethod?.toUpperCase()}</p>
-        {sale.customerName && <p>Customer: {sale.customerName}</p>}
-        <p className="mt-2 text-gray-500">Thank you for your purchase!</p>
-      </div>
-    </div>
-  );
 }
 
 export default function POSPage() {
@@ -80,6 +40,7 @@ export default function POSPage() {
   const [receiptDialog, setReceiptDialog] = useState(false);
   const [completedSale, setCompletedSale] = useState<any>(null);
   const [completedCartItems, setCompletedCartItems] = useState<CartItem[]>([]);
+  const [receiptFormat, setReceiptFormat] = useState<"thermal" | "a4">("thermal");
 
   const { data: products } = useQuery({
     ...getListProductsQueryOptions({ search: search || undefined }),
@@ -325,23 +286,66 @@ export default function POSPage() {
       </div>
 
       <Dialog open={receiptDialog} onOpenChange={setReceiptDialog}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-2xl no-print">
           <DialogHeader>
             <DialogTitle>Sale Complete</DialogTitle>
+            <DialogDescription>Choose a format and print or download the receipt.</DialogDescription>
           </DialogHeader>
           {completedSale && (
             <div>
-              <div className="border rounded-md overflow-hidden bg-white">
-                <Receipt sale={completedSale} cartItems={completedCartItems} />
+              <div className="flex items-center gap-2 mb-3">
+                <Label className="text-sm">Format:</Label>
+                <Select value={receiptFormat} onValueChange={v => setReceiptFormat(v as "thermal" | "a4")}>
+                  <SelectTrigger className="w-40 h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="thermal">Thermal (80mm)</SelectItem>
+                    <SelectItem value="a4">A4 Invoice</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="border rounded-md overflow-auto bg-gray-100 p-4 max-h-[60vh]">
+                <div style={{ transform: receiptFormat === "a4" ? "scale(0.55)" : "scale(1)", transformOrigin: "top center" }}>
+                  <PrintableReceipt
+                    sale={{
+                      receiptNumber: completedSale.receiptNumber,
+                      createdAt: completedSale.createdAt,
+                      paymentMethod: completedSale.paymentMethod,
+                      customerName: completedSale.customerName,
+                      discountPercent: completedSale.discountPercent,
+                      cashierName: user?.fullName,
+                    }}
+                    items={completedCartItems}
+                    format={receiptFormat}
+                  />
+                </div>
               </div>
               <div className="flex gap-2 mt-4">
-                <Button onClick={() => window.print()} variant="outline" className="flex-1">Print Receipt</Button>
+                <Button onClick={() => window.print()} variant="outline" className="flex-1">
+                  <Printer className="w-4 h-4 mr-2" />Print Receipt
+                </Button>
                 <Button onClick={() => setReceiptDialog(false)} className="flex-1 bg-teal-600 hover:bg-teal-700">Done</Button>
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
+
+      {completedSale && receiptDialog && (
+        <div className={`print-only print-${receiptFormat}`}>
+          <PrintableReceipt
+            sale={{
+              receiptNumber: completedSale.receiptNumber,
+              createdAt: completedSale.createdAt,
+              paymentMethod: completedSale.paymentMethod,
+              customerName: completedSale.customerName,
+              discountPercent: completedSale.discountPercent,
+              cashierName: user?.fullName,
+            }}
+            items={completedCartItems}
+            format={receiptFormat}
+          />
+        </div>
+      )}
     </div>
   );
 }

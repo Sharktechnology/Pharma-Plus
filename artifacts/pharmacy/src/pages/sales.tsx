@@ -10,14 +10,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { format, parseISO } from "date-fns";
+import { PrintableReceipt } from "@/components/receipt-templates";
+import { Printer } from "lucide-react";
 
 function SaleDetailView({ saleId, onClose }: { saleId: number; onClose: () => void }) {
   const { data: sale } = useQuery({ ...getGetSaleQueryOptions(saleId), enabled: !!saleId });
   const voidMutation = useVoidSale();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [receiptFormat, setReceiptFormat] = useState<"thermal" | "a4">("thermal");
 
   const handleVoid = () => {
     if (!confirm("Void this sale? This will restore inventory.")) return;
@@ -86,14 +90,43 @@ function SaleDetailView({ saleId, onClose }: { saleId: number; onClose: () => vo
         <div className="flex justify-between font-bold text-base border-t border-border pt-1"><span>Total</span><span className="text-teal-600">${sale.total.toFixed(2)}</span></div>
       </div>
 
-      <div className="flex gap-2">
-        <Button variant="outline" size="sm" onClick={() => window.print()}>Print Receipt</Button>
+      <div className="flex gap-2 items-center no-print">
+        <Select value={receiptFormat} onValueChange={v => setReceiptFormat(v as "thermal" | "a4")}>
+          <SelectTrigger className="w-36 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="thermal">Thermal (80mm)</SelectItem>
+            <SelectItem value="a4">A4 Invoice</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button variant="outline" size="sm" onClick={() => window.print()}>
+          <Printer className="w-3.5 h-3.5 mr-1.5" />Print
+        </Button>
         {sale.status === "completed" && (
           <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={handleVoid} disabled={voidMutation.isPending}>
             Void Sale
           </Button>
         )}
         <Button size="sm" onClick={onClose} className="ml-auto bg-teal-600 hover:bg-teal-700">Close</Button>
+      </div>
+
+      <div className={`print-only print-${receiptFormat}`}>
+        <PrintableReceipt
+          sale={{
+            receiptNumber: sale.receiptNumber,
+            createdAt: sale.createdAt as any,
+            paymentMethod: sale.paymentMethod,
+            customerName: sale.customerName,
+            discountPercent: sale.discountPercent,
+            cashierName: sale.cashierName,
+          }}
+          items={((sale as any).items ?? []).map((it: any) => ({
+            name: it.productName,
+            quantity: it.quantity,
+            unitPrice: it.unitPrice,
+            discountPercent: it.discountPercent,
+          }))}
+          format={receiptFormat}
+        />
       </div>
     </div>
   );
